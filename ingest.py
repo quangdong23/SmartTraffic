@@ -2754,7 +2754,7 @@ def _answer_sync(
 ) -> dict[str, Any]:
     query = user_query.strip()
 
-    # --- Greeting / social detection ---
+    # Greeting / social detection
     if not image_bytes and _is_greeting(query):
         return {
             "answer": _GREETING_RESPONSE,
@@ -2774,7 +2774,7 @@ def _answer_sync(
     if not query:
         return {"answer": "Vui lòng nhập câu hỏi hoặc đính kèm một hình ảnh."}
 
-    # --- Resolve vague references using chat history ---
+    # Resolve vague references using chat history
     query = _resolve_reference(query, chat_history)
 
     if faiss_index is None or not CORPUS_DATA:

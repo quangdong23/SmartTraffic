@@ -72,7 +72,7 @@ model = YOLO(API.MODEL_VEHICLE)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # --- STARTUP ---
+    # STARTUP
     import asyncio
     try:
         API.MAIN_LOOP = asyncio.get_running_loop()
@@ -99,7 +99,7 @@ async def lifespan(app: FastAPI):
     yield
     tracker_engine.stop_all()
     print(">>> [SHUTDOWN] All camera trackers stopped.")
-    # --- SHUTDOWN ---
+    # SHUTDOWN
 
 app = FastAPI(lifespan=lifespan)
 
@@ -134,7 +134,7 @@ app.mount(
 )
 
 
-# --- CÁC API CHO CHATBOT AI ---
+# CÁC API CHO CHATBOT AI
 # Schema cho request đăng nhập và đăng ký
 class LoginRequest(BaseModel):
     username: str
@@ -212,9 +212,7 @@ async def test_ui():
 
 
 
-# ==========================================
 # ENDPOINT KIỂM DUYỆT VI PHẠM (ADMIN ONLY)
-# ==========================================
 
 @app.get("/pending-violations")
 async def get_pending_violations(authorization: str = Header(None)):
@@ -444,9 +442,7 @@ def _worksheet_records_with_formulas(sheet) -> list[dict]:
     return records
 
 
-# ==========================================
 # ENDPOINT TRA CỨU VI PHẠM THỰC TẾ
-# ==========================================
 @app.get("/violations")
 def get_violations(plate: str):
     try:
@@ -616,9 +612,7 @@ async def update_profile(request: ProfileUpdateRequest, authorization: str = Hea
         },
     }
 
-# ==========================================
 # 2. HỆ THỐNG TRỢ LÝ AI (RAG)
-# ==========================================
 
 @app.post("/chat")
 async def chat_api(request: Request):
@@ -867,9 +861,7 @@ async def delete_notification(req: DeleteNotificationRequest, authorization: str
         save_notifications(NOTIFICATIONS_DB)
     return {"status": "success", "deleted": before - len(notifications)}
 
-# ==========================================
 # ENDPOINT PHÂN TÍCH & DỰ ĐOÁN GIAO THÔNG
-# ==========================================
 @app.get("/api/settings")
 async def get_settings(authorization: str = Header(None)):
     if not authorization or "admin" not in authorization.lower():
@@ -1141,12 +1133,8 @@ async def get_traffic_class_distribution():
     return {"status": "success", "distribution": distribution}
 
 
-# ==========================================
 # KHỞI CHẠY SERVER
-# ==========================================
-# ===========================================================
 # CAMERA AI MANAGEMENT ENDPOINTS
-# ===========================================================
 
 @app.post("/start-ai")
 async def start_ai(req: CameraAIRequest, authorization: str = Header(None)):

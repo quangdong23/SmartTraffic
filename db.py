@@ -138,7 +138,7 @@ VIOLATION_SHEET_HEADERS = [
     "Ghi chú",
 ]
 
-# --- KẾT NỐI GOOGLE SHEETS ---
+# KẾT NỐI GOOGLE SHEETS
 def get_sheet():
     try:
         scope = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
@@ -884,7 +884,7 @@ def sync_violation_sheet_with_registry() -> None:
         print(f">>> [VIOLATION SHEET] synced {len(rows) - 1} rows with registry.")
     except Exception as exc:
         print(f">>> [VIOLATION SHEET] registry sync failed: {exc}")
-# --- QUẢN LÝ VI PHẠM CHỜ DUYỆT (PENDING VIOLATIONS) ---
+# QUẢN LÝ VI PHẠM CHỜ DUYỆT (PENDING VIOLATIONS)
 PENDING_FILE = "pending_violations.json"
 
 def load_pending_violations():
@@ -981,9 +981,7 @@ def append_chat_message(
         
     save_chat_history(CHAT_HISTORY_DB)
 
-# ==========================================
 # WEBSOCKET - THÔNG BÁO THỚI GIAN THỰC
-# ==========================================
 class ConnectionManager:
     def __init__(self):
         # Lưu: {username: websocket}

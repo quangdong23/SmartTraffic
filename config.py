@@ -1,6 +1,6 @@
 import os
 
-# --- THÔNG TIN CẤU HÌNH HỆ THỐNG SMARTTRAFFIC ---
+# THÔNG TIN CẤU HÌNH HỆ THỐNG SMARTTRAFFIC
 
 # 1. API Keys
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
@@ -56,9 +56,7 @@ CONGESTION_THRESHOLD = 35                         # Ngưỡng xe để kích ho�
 # 6. Global Event Loop cho các Thread chạy ngầm
 MAIN_LOOP = None
 
-# ================================================================
 # TRACKER ENGINE CONSTANTS - APPENDED BLOCK
-# ================================================================
 
 # License Plate Recognition model paths.
 LP_DETECTOR_MODEL = "AI_Models/OCR/LP_detector.pt"

@@ -33,9 +33,7 @@ def set_congestion_callback(callback):
     _congestion_alert_callback = callback
 
 
-# ==========================================
 # 1. LUU TRU DU LIEU
-# ==========================================
 
 def load_stats() -> dict:
     """Doc file traffic_stats.json, tra ve dict {'records': [...]}."""
@@ -66,9 +64,7 @@ def save_stats(data: dict):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-# ==========================================
 # 2. THU THAP DU LIEU TU CAMERA
-# ==========================================
 
 def get_stats_last_N_hours(n: int = 24) -> list[dict]:
     """
@@ -140,9 +136,7 @@ def get_current_live() -> dict:
     }
 
 
-# ==========================================
 # 4. DU DOAN
-# ==========================================
 
 def predict_next_hour() -> dict:
     """
