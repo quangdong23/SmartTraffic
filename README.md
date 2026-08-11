@@ -1,4 +1,5 @@
 # SmartTraffic - Hệ Thống Trí Tuệ Nhân Tạo Giám Sát Giao Thông
+<img width="1247" height="515" alt="image" src="https://github.com/user-attachments/assets/0e1c9274-2dd2-4744-aaa0-cbde08b56582" />
 
 SmartTraffic là một hệ thống ứng dụng Trí tuệ nhân tạo (AI) toàn diện để phân tích, giám sát và phát hiện vi phạm giao thông theo thời gian thực (real-time). Hệ thống sử dụng các mô hình học sâu hiện đại như YOLO để nhận diện phương tiện, RAG (Retrieval-Augmented Generation) kết hợp với Google Gemini AI để làm trợ lý ảo thông minh, và FastAPI để xử lý luồng dữ liệu.
 
