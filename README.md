@@ -1,5 +1,6 @@
 # SmartTraffic - Hệ Thống Trí Tuệ Nhân Tạo Giám Sát Giao Thông
 <img width="1917" height="907" alt="image" src="https://github.com/user-attachments/assets/767c4fe7-a6e7-432a-a88d-25b5147ee37f" />
+
 SmartTraffic là một hệ thống ứng dụng Trí tuệ nhân tạo (AI) toàn diện để phân tích, giám sát và phát hiện vi phạm giao thông theo thời gian thực (real-time). Hệ thống sử dụng các mô hình học sâu hiện đại như YOLO để nhận diện phương tiện, RAG (Retrieval-Augmented Generation) kết hợp với Google Gemini AI để làm trợ lý ảo thông minh, và FastAPI để xử lý luồng dữ liệu.
 
 Đây là Đồ án tốt nghiệp được phát triển bởi **Đoàn Quang Đông**.
@@ -22,6 +23,9 @@ SmartTraffic là một hệ thống ứng dụng Trí tuệ nhân tạo (AI) to�
 - `vision_rag.py` & `ingest.py`: Hệ thống Multimodal RAG hỗ trợ trợ lý ảo AI tìm kiếm văn bản luật và phân tích vật thể trực quan.
 - `db.py`: Khối xử lý dữ liệu, kết nối với Google Sheets và quản lý bộ nhớ đệm (cache).
 - `ui.py`: Backend xử lý và render giao diện Dashboard.
+<img width="1812" height="1012" alt="image" src="https://github.com/user-attachments/assets/a8ddd9fa-7632-4445-a7f4-25337272f053" />
+<img width="1271" height="911" alt="image" src="https://github.com/user-attachments/assets/8d7b5f64-e0b3-4d9b-85a4-97ccdeddcc98" />
+<img width="1255" height="907" alt="image" src="https://github.com/user-attachments/assets/4ee01db5-ea70-4d41-a4f2-d0cb52719965" />
 
 ## 🛠 Cài đặt và Sử dụng
 
