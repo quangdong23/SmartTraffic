@@ -1,4 +1,6 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
 
 # THÔNG TIN CẤU HÌNH HỆ THỐNG SMARTTRAFFIC
 
