@@ -1,5 +1,4 @@
-# ui.py - Giao dien HTML/JS Dashboard SmartTraffic
-# ===================================================
+
 from fastapi.responses import HTMLResponse
 
 

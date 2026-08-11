@@ -1,12 +1,4 @@
-# analytics.py - Module Phan tich & Du doan Mat do Giao thong
-# =============================================================
-# Chuc nang chinh:
-#   1. Background counter: cu moi TRAFFIC_COUNT_INTERVAL giay, chup 1 frame
-#      tu camera va dem xe bang YOLO, luu ket qua vao traffic_stats.json
-#   2. Thong ke: cung cap du lieu de ve bieu do (24h gan nhat, trung binh theo gio)
-#   3. Du doan: du doan mat do gio tiep theo dua tren lich su
-#   4. Canh bao: push WebSocket khi vuot nguong CONGESTION_THRESHOLD
-# =============================================================
+
 
 import os
 import json

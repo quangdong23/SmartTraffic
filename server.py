@@ -1,10 +1,4 @@
-# server.py - May chu chinh SmartTraffic
-# =========================================
-# db.py     <- Google Sheets, WebSocket, Camera
-# ui.py     <- HTML/JS Dashboard
-# ingest.py <- AI (RAG, Vector DB)
-# API.py    <- Cau hinh chung
-# =========================================
+
 import io
 import base64
 import csv

@@ -1,5 +1,3 @@
-# db.py - Lop du lieu: Google Sheets, Thong bao, WebSocket, Camera Inbox
-# ====================================================================
 import os, io, json, asyncio, datetime, threading, shutil, time, re
 import config as API
 import gspread
