@@ -47,7 +47,8 @@ EMBEDDING_BATCH_SIZE = 4
 # Hybrid FAISS + BM25 du nhe cho che do van hanh. Chi bat reranker "large"
 # tren may co nhieu RAM vi model nay ton them bo nho dang ke.
 RERANKER_ENABLED = False
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.6-flash"
+VISION_MODEL = "gemini-3.6-flash"
 GEMINI_TIMEOUT_SECONDS = 45
 
 # 5. Cấu hình Phân tích Giao thông (Analytics)
@@ -58,7 +59,9 @@ CONGESTION_THRESHOLD = 35                         # Ngưỡng xe để kích ho�
 # 6. Global Event Loop cho các Thread chạy ngầm
 MAIN_LOOP = None
 
+# ================================================================
 # TRACKER ENGINE CONSTANTS - APPENDED BLOCK
+# ================================================================
 
 # License Plate Recognition model paths.
 LP_DETECTOR_MODEL = "AI_Models/OCR/LP_detector.pt"

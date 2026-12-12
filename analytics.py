@@ -1,4 +1,12 @@
-
+# analytics.py - Module Phan tich & Du doan Mat do Giao thong
+# =============================================================
+# Chuc nang chinh:
+#   1. Background counter: cu moi TRAFFIC_COUNT_INTERVAL giay, chup 1 frame
+#      tu camera va dem xe bang YOLO, luu ket qua vao traffic_stats.json
+#   2. Thong ke: cung cap du lieu de ve bieu do (24h gan nhat, trung binh theo gio)
+#   3. Du doan: du doan mat do gio tiep theo dua tren lich su
+#   4. Canh bao: push WebSocket khi vuot nguong CONGESTION_THRESHOLD
+# =============================================================
 
 import os
 import json
@@ -33,7 +41,9 @@ def set_congestion_callback(callback):
     _congestion_alert_callback = callback
 
 
+# ==========================================
 # 1. LUU TRU DU LIEU
+# ==========================================
 
 def load_stats() -> dict:
     """Doc file traffic_stats.json, tra ve dict {'records': [...]}."""
@@ -64,7 +74,9 @@ def save_stats(data: dict):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+# ==========================================
 # 2. THU THAP DU LIEU TU CAMERA
+# ==========================================
 
 def get_stats_last_N_hours(n: int = 24) -> list[dict]:
     """
@@ -136,7 +148,9 @@ def get_current_live() -> dict:
     }
 
 
+# ==========================================
 # 4. DU DOAN
+# ==========================================
 
 def predict_next_hour() -> dict:
     """

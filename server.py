@@ -1,4 +1,10 @@
-
+# server.py - May chu chinh SmartTraffic
+# =========================================
+# db.py     <- Google Sheets, WebSocket, Camera
+# ui.py     <- HTML/JS Dashboard
+# ingest.py <- AI (RAG, Vector DB)
+# API.py    <- Cau hinh chung
+# =========================================
 import io
 import base64
 import csv
@@ -72,7 +78,7 @@ model = YOLO(API.MODEL_VEHICLE)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # STARTUP
+    # --- STARTUP ---
     import asyncio
     try:
         API.MAIN_LOOP = asyncio.get_running_loop()
@@ -99,7 +105,7 @@ async def lifespan(app: FastAPI):
     yield
     tracker_engine.stop_all()
     print(">>> [SHUTDOWN] All camera trackers stopped.")
-    # SHUTDOWN
+    # --- SHUTDOWN ---
 
 app = FastAPI(lifespan=lifespan)
 
@@ -132,9 +138,15 @@ app.mount(
     StaticFiles(directory=API.PENDING_REVIEW_DIR),
     name="pending_review",
 )
+os.makedirs(getattr(API, "RAW_KNOWLEDGE_DIR", "Data/Raw"), exist_ok=True)
+app.mount(
+    "/static/knowledge",
+    StaticFiles(directory=getattr(API, "RAW_KNOWLEDGE_DIR", "Data/Raw")),
+    name="knowledge-pdfs",
+)
 
 
-# CÁC API CHO CHATBOT AI
+# --- CÁC API CHO CHATBOT AI ---
 # Schema cho request đăng nhập và đăng ký
 class LoginRequest(BaseModel):
     username: str
@@ -212,7 +224,9 @@ async def test_ui():
 
 
 
+# ==========================================
 # ENDPOINT KIỂM DUYỆT VI PHẠM (ADMIN ONLY)
+# ==========================================
 
 @app.get("/pending-violations")
 async def get_pending_violations(authorization: str = Header(None)):
@@ -442,7 +456,9 @@ def _worksheet_records_with_formulas(sheet) -> list[dict]:
     return records
 
 
+# ==========================================
 # ENDPOINT TRA CỨU VI PHẠM THỰC TẾ
+# ==========================================
 @app.get("/violations")
 def get_violations(plate: str):
     try:
@@ -612,7 +628,9 @@ async def update_profile(request: ProfileUpdateRequest, authorization: str = Hea
         },
     }
 
+# ==========================================
 # 2. HỆ THỐNG TRỢ LÝ AI (RAG)
+# ==========================================
 
 @app.post("/chat")
 async def chat_api(request: Request):
@@ -699,22 +717,38 @@ async def chat_api(request: Request):
             chat_history=chat_history,
         )
         answer = result.get("answer", "Không nhận được câu trả lời.")
+        sources = result.get("sources", [])
         if username:
-            append_chat_message(username, "bot", answer)
+            append_chat_message(username, "bot", answer, sources=sources)
         return result
     except HTTPException:
         raise
     except Exception as e:
         return {"answer": f"Lỗi hệ thống: {str(e)}"}
 
+import fastapi
 
 @app.post("/api/chat")
-async def chat_api_alias(request: Request):
+async def chat_api_alias(
+    request: Request,
+    username: str = fastapi.Form(default=""),
+    message: str = fastapi.Form(default=""),
+    image: UploadFile = fastapi.File(default=None)
+):
+    """
+    Giao tiếp với AI Trợ lý Giao thông. 
+    Bạn có thể nhập username, câu hỏi (message) và đính kèm hình ảnh (image).
+    """
     return await chat_api(request)
 
 
 @app.post("/ask")
-async def chat_ask_alias(request: Request):
+async def chat_ask_alias(
+    request: Request,
+    username: str = fastapi.Form(default=""),
+    message: str = fastapi.Form(default=""),
+    image: UploadFile = fastapi.File(default=None)
+):
     return await chat_api(request)
 
 
@@ -861,7 +895,9 @@ async def delete_notification(req: DeleteNotificationRequest, authorization: str
         save_notifications(NOTIFICATIONS_DB)
     return {"status": "success", "deleted": before - len(notifications)}
 
+# ==========================================
 # ENDPOINT PHÂN TÍCH & DỰ ĐOÁN GIAO THÔNG
+# ==========================================
 @app.get("/api/settings")
 async def get_settings(authorization: str = Header(None)):
     if not authorization or "admin" not in authorization.lower():
@@ -1133,8 +1169,12 @@ async def get_traffic_class_distribution():
     return {"status": "success", "distribution": distribution}
 
 
+# ==========================================
 # KHỞI CHẠY SERVER
+# ==========================================
+# ===========================================================
 # CAMERA AI MANAGEMENT ENDPOINTS
+# ===========================================================
 
 @app.post("/start-ai")
 async def start_ai(req: CameraAIRequest, authorization: str = Header(None)):

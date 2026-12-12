@@ -1,4 +1,5 @@
-
+# ui.py - Giao dien HTML/JS Dashboard SmartTraffic
+# ===================================================
 from fastapi.responses import HTMLResponse
 
 
@@ -3104,7 +3105,12 @@ _HTML = '''
                             <div class="card-title" style="flex-shrink:0;"><i class="ri-robot-2-line"></i> Trợ lý SmartTraffic AI</div>
                             <div class="chat-container fullscreen" id="chatContainer" style="flex:1; min-height:0;">
                                 <div id="chatMessages" class="chat-messages" style="flex:1; overflow-y:auto;">
-                                    <div class="msg bot">Xin chào! Tôi có thể giúp gì cho bạn về thông tin giao thông không?</div>
+                                    <div class="msg bot">
+                                        <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+                                            <div style="flex:1;">Xin chào! Tôi có thể giúp gì cho bạn về thông tin giao thông không?</div>
+                                            <button class="btn-ghost" onclick="speakText('Xin chào! Tôi có thể giúp gì cho bạn về thông tin giao thông không?')" title="Đọc tin nhắn" style="padding:2px 6px; margin-left:8px; border-radius:4px; font-size:0.8rem; cursor:pointer; border:none; background:transparent; color:inherit;"><i class="ri-volume-up-line"></i></button>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div id="chatImagePreview" class="chat-image-preview hidden">
                                     <img id="chatImagePreviewImg" alt="Anh dinh kem">
@@ -3122,6 +3128,7 @@ _HTML = '''
                                         </div>
                                     </div>
                                     <input type="text" id="chatInput" placeholder="Hỏi tôi về luật giao thông..." onkeypress="if(event.key==='Enter') sendMessage()">
+                                    <button type="button" class="btn btn-ghost" id="chatMicBtn" onclick="toggleDictation()" title="Nhập bằng giọng nói" style="padding: 9px; margin-right: 4px; border:none; background:transparent;"><i class="ri-mic-line"></i></button>
                                     <button class="btn" onclick="sendMessage()"><i class="ri-send-plane-fill"></i></button>
                                 </div>
                             </div>
@@ -4314,6 +4321,118 @@ function fullscreenMapPanel() {
                 location.reload();
             }
 
+            function _extractSourcesFromText(text) {
+                const markers = [
+                    'Nguồn tham khảo:',
+                    'Nguồn:',
+                    'Nguon:',
+                    'NGUON:'
+                ];
+                for (const marker of markers) {
+                    const idx = text.lastIndexOf(marker);
+                    if (idx >= 0) {
+                        const mainText = text.substring(0, idx).trim();
+                        const rawSources = text.substring(idx + marker.length).trim();
+                        const sources = rawSources.split('\\n').map(function(s) {
+                            return s.replace(/^[-\u2022]\s*/, '').replace(/^\d+\.\s*/, '').trim();
+                        }).filter(Boolean);
+                        return { mainText: mainText, sources: sources };
+                    }
+                }
+                return { mainText: text, sources: [] };
+            }
+
+            function _buildSourceUrl(sourceLabel) {
+                var pageMatch = sourceLabel.match(/trang(?:\s+PDF)?\s+(\d+)/i);
+                
+                var sourceLower = sourceLabel.toLowerCase();
+                var pdfName = null;
+                
+                if (sourceLower.includes("168-2024")) {
+                    pdfName = "Nghị định số 168-2024-NĐ-CP Quy định xử phạt vi phạm hành chính về trật tự, an toàn giao thông trong lĩnh vực giao thông đường bộ; trừ điểm, phục hồi điểm giấy phép lái xe.pdf";
+                } else if (sourceLower.includes("36-2024")) {
+                    pdfName = "Luật Trật tự, an toàn giao thông đường bộ số 36-2024-QH15.pdf";
+                } else if (sourceLower.includes("35-2024")) {
+                    pdfName = "Luật Đường bộ số 35-2024-QH15.pdf";
+                } else if (sourceLower.includes("qcvn 41") || sourceLower.includes("qcvn")) {
+                    pdfName = "QCVN 41-2019-BGTVT QUY CHUẨN KỸ THUẬT QUỐC GIA VỀ BÁO HIỆU ĐƯỜNG BỘ.pdf";
+                } else {
+                    var pdfMatch = sourceLabel.match(/^(.+?\.pdf)/i);
+                    if (pdfMatch) {
+                        pdfName = pdfMatch[1].trim();
+                    }
+                }
+                
+                if (pdfName) {
+                    var encoded = encodeURIComponent(pdfName);
+                    var url = '/static/knowledge/' + encoded;
+                    if (pageMatch) url += '#page=' + pageMatch[1];
+                    return url;
+                }
+                return null;
+            }
+
+            function renderBotContent(container, text, sourcesArray) {
+                var parsed = _extractSourcesFromText(text);
+                var mainText = parsed.mainText;
+                var sources = (sourcesArray && sourcesArray.length > 0) ? sourcesArray : parsed.sources;
+
+                var wrapper = document.createElement("div");
+                wrapper.style.display = "flex";
+                wrapper.style.alignItems = "flex-start";
+                wrapper.style.justifyContent = "space-between";
+
+                var contentDiv = document.createElement("div");
+                contentDiv.style.flex = "1";
+                contentDiv.textContent = mainText;
+                wrapper.appendChild(contentDiv);
+
+                var speakerBtn = document.createElement("button");
+                speakerBtn.innerHTML = '<i class="ri-volume-up-line"></i>';
+                speakerBtn.className = "btn-ghost";
+                speakerBtn.style.cssText = "padding:2px 6px; margin-left:8px; border-radius:4px; font-size:0.8rem; cursor:pointer; border:none; background:transparent; color:inherit; flex-shrink:0;";
+                speakerBtn.title = "\u0110\u1ecdc tin nh\u1eafn";
+                speakerBtn.onclick = function() { speakText(mainText); };
+                wrapper.appendChild(speakerBtn);
+
+                container.appendChild(wrapper);
+
+                if (sources.length > 0) {
+                    var hr = document.createElement("hr");
+                    hr.style.cssText = "border:0; border-top:1px solid var(--border); margin:12px 0 8px 0;";
+                    container.appendChild(hr);
+
+                    var label = document.createElement("strong");
+                    label.style.cssText = "font-size:0.85em; display:block; margin-bottom:6px; color:var(--text);";
+                    label.textContent = "Ngu\u1ed3n tham kh\u1ea3o:";
+                    container.appendChild(label);
+
+                    var ul = document.createElement("ul");
+                    ul.style.cssText = "margin:0; padding-left:20px; font-size:0.82em; line-height:1.6;";
+                    sources.forEach(function(src) {
+                        var li = document.createElement("li");
+                        li.style.marginBottom = "4px";
+                        var url = _buildSourceUrl(src);
+                        if (url) {
+                            var a = document.createElement("a");
+                            a.href = url;
+                            a.target = "_blank";
+                            a.rel = "noopener";
+                            a.style.cssText = "color:var(--primary); text-decoration:none; border-bottom:1px dashed var(--primary);";
+                            a.textContent = src;
+                            a.onmouseenter = function() { this.style.opacity = '0.75'; };
+                            a.onmouseleave = function() { this.style.opacity = '1'; };
+                            li.appendChild(a);
+                        } else {
+                            li.textContent = src;
+                            li.style.color = "var(--text2)";
+                        }
+                        ul.appendChild(li);
+                    });
+                    container.appendChild(ul);
+                }
+            }
+
             async function loadChatHistory() {
                 if (!currentUser || !currentUser.username) return;
                 try {
@@ -4331,9 +4450,13 @@ function fullscreenMapPanel() {
                             } else {
                                 let div = document.createElement('div');
                                 div.className = `msg ${msg.role}`;
-                                div.innerText = msg.attachment
-                                    ? `[Anh: ${msg.attachment.name || "dinh kem"}]\n${messageText}`
-                                    : messageText;
+                                if (msg.role === 'bot') {
+                                    renderBotContent(div, messageText, msg.sources || []);
+                                } else {
+                                    div.innerText = msg.attachment
+                                        ? `[Anh: ${msg.attachment.name || "dinh kem"}]\n${messageText}`
+                                        : messageText;
+                                }
                                 box.appendChild(div);
                             }
                         });
@@ -4518,7 +4641,59 @@ function fullscreenMapPanel() {
                     bubble = document.createElement("div");
                     bubble.className = `msg ${role}`;
                     const content = document.createElement("div");
-                    content.textContent = text;
+                    
+                    if (role === 'bot') {
+                        const sourceRegex = /\\n*(?:Nguồn:|Nguồn tham khảo:|Nguon:|Nguồn)\\s*([\\s\\S]*)/i;
+                        const match = text.match(sourceRegex);
+                        if (match) {
+                            const mainText = text.substring(0, match.index).trim();
+                            const sourceText = match[1].trim();
+                            
+                            const mainDiv = document.createElement("div");
+                            mainDiv.textContent = mainText;
+                            content.appendChild(mainDiv);
+                            
+                            const hr = document.createElement("hr");
+                            hr.style.cssText = "border:0; border-top:1px solid var(--border); margin: 12px 0;";
+                            content.appendChild(hr);
+                            
+                            const strong = document.createElement("strong");
+                            strong.style.cssText = "font-size: 0.9em; display:block; margin-bottom:6px;";
+                            strong.textContent = "Nguồn tham khảo:";
+                            content.appendChild(strong);
+                            
+                            const ul = document.createElement("ul");
+                            ul.style.cssText = "margin: 0; padding-left: 20px; font-size: 0.85em; color: var(--text2); line-height: 1.5;";
+                            
+                            const sources = sourceText.split(/\\n+/);
+                            sources.forEach(src => {
+                                let cleanSrc = src.replace(/^- /, '').replace(/^\\d+\\.\\s*/, '').trim();
+                                if (cleanSrc) {
+                                    const li = document.createElement("li");
+                                    const a = document.createElement("a");
+                                    a.href = "#";
+                                    a.style.cssText = "color: var(--primary); text-decoration: none;";
+                                    a.onclick = (e) => { 
+                                        e.preventDefault(); 
+                                        if (typeof window.openKnowledgeModal === 'function') {
+                                            window.openKnowledgeModal('completed'); 
+                                        } else {
+                                            alert("Mở nguồn: " + cleanSrc);
+                                        }
+                                    };
+                                    a.textContent = cleanSrc;
+                                    li.appendChild(a);
+                                    ul.appendChild(li);
+                                }
+                            });
+                            content.appendChild(ul);
+                        } else {
+                            content.textContent = text;
+                        }
+                    } else {
+                        content.textContent = text;
+                    }
+
                     bubble.appendChild(content);
                     box.appendChild(bubble);
                 }
@@ -4532,12 +4707,22 @@ function fullscreenMapPanel() {
                 const image = selectedChatImage;
                 if (!text && !image) return;
 
+                if (typeof speechRecognitionObj !== 'undefined' && speechRecognitionObj) {
+                    const micBtn = document.getElementById('chatMicBtn');
+                    if (micBtn && micBtn.classList.contains('recording')) {
+                        window.ignoreSpeechResult = true; // Bỏ qua kết quả trả về muộn
+                        speechRecognitionObj.stop();
+                        setTimeout(() => { window.ignoreSpeechResult = false; }, 1000);
+                    }
+                }
+
                 appendChatBubble(
                     "user",
                     text || "Hay phan tich hinh anh nay.",
                     image
                 );
                 input.value = "";
+                setTimeout(() => { input.value = ""; }, 100); // Xóa lần 2 đề phòng
 
                 const formData = new FormData();
                 formData.append("username", currentUser ? currentUser.username : "");
@@ -4561,14 +4746,107 @@ function fullscreenMapPanel() {
                     if (!response.ok) {
                         throw new Error(data.detail || "Yêu cầu không thành công.");
                     }
-                    thinking.textContent = normalizeChatAnswer(
-                        data.answer || "Không nhận được câu trả lời."
-                    );
+                    const finalText = normalizeChatAnswer(data.answer || "Không nhận được câu trả lời.");
+                    thinking.innerHTML = "";
+                    renderBotContent(thinking, finalText, data.sources || []);
                 } catch (error) {
                     thinking.textContent = `Lỗi kết nối máy chủ AI: ${error.message}`;
                 }
                 const box = document.getElementById("chatMessages");
                 box.scrollTop = box.scrollHeight;
+            }
+
+            // --- STT & TTS Functions ---
+            let speechRecognitionObj = null;
+            if ('webkitSpeechRecognition' in window) {
+                speechRecognitionObj = new webkitSpeechRecognition();
+                speechRecognitionObj.continuous = true;
+                speechRecognitionObj.interimResults = true;
+                speechRecognitionObj.lang = 'vi-VN';
+                
+                speechRecognitionObj.onresult = function(e) {
+                    if (window.ignoreSpeechResult) return;
+                    let transcript = '';
+                    for (let i = 0; i < e.results.length; ++i) {
+                        transcript += e.results[i][0].transcript;
+                    }
+                    document.getElementById('chatInput').value = transcript;
+                };
+                
+                speechRecognitionObj.onstart = function() {
+                    const micBtn = document.getElementById('chatMicBtn');
+                    if (micBtn) {
+                        micBtn.innerHTML = '<i class="ri-mic-fill" style="color:var(--danger);"></i>';
+                        micBtn.classList.add('recording');
+                    }
+                };
+                
+                speechRecognitionObj.onend = function() {
+                    const micBtn = document.getElementById('chatMicBtn');
+                    if (micBtn) {
+                        micBtn.innerHTML = '<i class="ri-mic-line"></i>';
+                        micBtn.classList.remove('recording');
+                    }
+                };
+                
+                speechRecognitionObj.onerror = function(e) {
+                    console.error("Speech recognition error", e);
+                    const micBtn = document.getElementById('chatMicBtn');
+                    if (micBtn) {
+                        micBtn.innerHTML = '<i class="ri-mic-line"></i>';
+                        micBtn.classList.remove('recording');
+                    }
+                }
+            }
+            
+            function toggleDictation() {
+                if (!speechRecognitionObj) {
+                    alert("Trình duyệt của bạn không hỗ trợ nhận diện giọng nói (Web Speech API). Vui lòng sử dụng Google Chrome.");
+                    return;
+                }
+                const micBtn = document.getElementById('chatMicBtn');
+                if (micBtn && micBtn.classList.contains('recording')) {
+                    speechRecognitionObj.stop();
+                } else {
+                    document.getElementById('chatInput').value = "";
+                    speechRecognitionObj.start();
+                }
+            }
+
+            var currentSpeakingText = "";
+            function speakText(text) {
+                if (!('speechSynthesis' in window)) {
+                    alert("Trình duyệt không hỗ trợ phát âm thanh.");
+                    return;
+                }
+                
+                if (window.speechSynthesis.speaking && currentSpeakingText === text) {
+                    window.speechSynthesis.cancel();
+                    currentSpeakingText = "";
+                    return;
+                }
+
+                window.speechSynthesis.cancel();
+                currentSpeakingText = text;
+                
+                const msg = new SpeechSynthesisUtterance();
+                msg.text = text;
+                msg.lang = 'vi-VN';
+                msg.volume = 1;
+                msg.rate = 0.9; 
+                msg.pitch = 1;
+                
+                const voices = window.speechSynthesis.getVoices();
+                const viVoice = voices.find(v => v.lang.includes('vi') && v.name.includes('Google')) || voices.find(v => v.lang.includes('vi'));
+                if (viVoice) {
+                    msg.voice = viVoice;
+                }
+
+                msg.onend = function() {
+                    currentSpeakingText = "";
+                };
+
+                window.speechSynthesis.speak(msg);
             }
 
             function renderKnowledgeIndexStatus(data) {

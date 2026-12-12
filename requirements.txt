@@ -18,4 +18,3 @@ numpy
 torch
 torchvision
 scipy
-python-dotenv

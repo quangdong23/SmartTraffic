@@ -961,6 +961,7 @@ def append_chat_message(
     role: str,
     text: str,
     attachment: dict | None = None,
+    sources: list | None = None,
 ):
     if username not in CHAT_HISTORY_DB:
         CHAT_HISTORY_DB[username] = []
@@ -973,6 +974,8 @@ def append_chat_message(
     }
     if attachment:
         message["attachment"] = attachment
+    if sources:
+        message["sources"] = sources
     CHAT_HISTORY_DB[username].append(message)
     
     # Keep only the last 50 messages to prevent file from growing indefinitely
